@@ -1,6 +1,7 @@
+
 // ===============================
 // STAFF CHAT LOGIN
-// Version 1.0
+// Version 1.1 - Crystal Glass
 // ===============================
 
 const loginForm = document.getElementById("loginForm");
@@ -10,25 +11,75 @@ const remember = document.getElementById("remember");
 const errorMessage = document.getElementById("errorMessage");
 const togglePassword = document.getElementById("togglePassword");
 
-// -------------------------------
-// Show / Hide Password
-// -------------------------------
+
+// ===============================
+// BACKGROUND IMAGE SLIDESHOW
+// ===============================
+
+const background = document.querySelector(".background");
+
+const images = [
+    "images/bg1.png",
+    "images/bg2.png",
+    "images/bg3.png",
+    "images/bg4.png"
+];
+
+let currentImage = 0;
+
+function changeBackground() {
+
+    if (!background) return;
+
+    // Fade out
+    background.style.opacity = "0";
+
+    setTimeout(() => {
+
+        background.style.backgroundImage =
+            `url('${images[currentImage]}')`;
+
+        // Fade in
+        background.style.opacity = "1";
+
+        currentImage =
+            (currentImage + 1) % images.length;
+
+    }, 1000);
+
+}
+
+// First background
+changeBackground();
+
+// Repeat slideshow every 6 seconds
+setInterval(changeBackground, 6000);
+
+
+// ===============================
+// SHOW / HIDE PASSWORD
+// ===============================
 
 togglePassword.addEventListener("click", () => {
 
     if (password.type === "password") {
+
         password.type = "text";
         togglePassword.innerHTML = "🙈";
+
     } else {
+
         password.type = "password";
         togglePassword.innerHTML = "👁";
+
     }
 
 });
 
-// -------------------------------
-// Remember Username
-// -------------------------------
+
+// ===============================
+// REMEMBER USERNAME
+// ===============================
 
 window.onload = () => {
 
@@ -43,9 +94,10 @@ window.onload = () => {
 
 };
 
-// -------------------------------
-// Login
-// -------------------------------
+
+// ===============================
+// LOGIN
+// ===============================
 
 loginForm.addEventListener("submit", function (e) {
 
@@ -72,7 +124,9 @@ loginForm.addEventListener("submit", function (e) {
 
     }
 
-    // Save username
+
+    // Save Username
+
     if (remember.checked) {
 
         localStorage.setItem("staff_username", user);
@@ -83,16 +137,18 @@ loginForm.addEventListener("submit", function (e) {
 
     }
 
+
     // Loading Effect
+
     const btn = document.querySelector(".login-btn");
 
     btn.innerHTML = "Logging in...";
     btn.disabled = true;
 
+
     setTimeout(() => {
 
         // Temporary Demo Login
-        // Firebase Login പിന്നീട് ഇവിടെ വരും
 
         if (user === "admin" && pass === "123456") {
 
@@ -120,9 +176,10 @@ loginForm.addEventListener("submit", function (e) {
 
 });
 
-// -------------------------------
-// Enter Key
-// -------------------------------
+
+// ===============================
+// ENTER KEY
+// ===============================
 
 document.addEventListener("keydown", function (e) {
 
