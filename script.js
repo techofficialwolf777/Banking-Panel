@@ -1267,11 +1267,26 @@ optionsModal.addEventListener("click", (e) => {
 
 logoutBtn.addEventListener("click", () => {
 
-    if (!confirm("Logout from Panel?")) return;
+    Swal.fire({
+        title: "Are you sure?",
+        text: "Do you want to logout from Panel?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#3085d6",
+        confirmButtonText: "Yes, Logout",
+        cancelButtonText: "Cancel"
+    }).then((result) => {
 
-    localStorage.removeItem("loggedIn");
+        if (result.isConfirmed) {
 
-    window.location.href = "index.html";
+            localStorage.removeItem("loggedIn");
+
+            window.location.href = "index.html";
+
+        }
+
+    });
 
 });
 
@@ -1453,7 +1468,19 @@ if (button.classList.contains("copyQrBtn")) {
 
 if (button.classList.contains("reactivateBtn")) {
 
-    if (!confirm("Reactivate this bank?")) return;
+    const result = await Swal.fire({
+        title: "Reactivate Bank?",
+        text: "Are you sure you want to reactivate this bank?",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonColor: "#16a34a",
+        cancelButtonColor: "#6b7280",
+        confirmButtonText: "Yes, Reactivate",
+        cancelButtonText: "Cancel",
+        reverseButtons: true
+    });
+
+    if (!result.isConfirmed) return;
 
     await db.collection("banks")
         .doc(bank.id)
@@ -1464,7 +1491,6 @@ if (button.classList.contains("reactivateBtn")) {
     showToast("Bank Reactivated");
 
     return;
-
 }
 
     // ---------------- DELETE ----------------
@@ -1495,7 +1521,18 @@ if (button.classList.contains("deleteBtn")) {
 
 if (button.classList.contains("copyAccBtn")) {
 
-    if (!confirm("Move this bank to Temporary Closed?")) return;
+    const result = await Swal.fire({
+        title: "Are you sure?",
+        text: "Move this bank to Temporary Closed?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#6c757d",
+        confirmButtonText: "Yes, Move",
+        cancelButtonText: "Cancel"
+    });
+
+    if (!result.isConfirmed) return;
 
     bank.status = "CLOSED";
 
@@ -1508,7 +1545,6 @@ if (button.classList.contains("copyAccBtn")) {
     showToast("Moved to Temporary Closed");
 
     return;
-
 }
 
     // ---------------- EDIT ----------------
