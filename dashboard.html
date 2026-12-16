@@ -69,6 +69,10 @@
     <span id="closedCount">0</span>
 </button>
 
+<button class="menuBtn" id="autoSystemBtn">
+    🤖 AUTO SYSTEM
+</button>
+
             <button class="menuBtn" id="optionsBtn">
     ⚙️ Options
 </button>
@@ -232,7 +236,7 @@
     </div>
 
     <div class="rightTitle">
-        View
+        Type of View
     </div>
 
     <button class="rightBtn" id="gridViewBtn">
@@ -244,18 +248,6 @@
     <button class="rightBtn" id="listViewBtn">
 
         📋 List View
-
-    </button>
-
-    <div class="rightTitle">
-
-        System
-
-    </div>
-
-    <button class="rightBtn" id="settingsBtn2">
-
-        ⚙ Settings
 
     </button>
 
@@ -276,6 +268,9 @@
 
         <label>Display Name</label>
         <input type="text" id="displayName">
+
+        <label>Limit (Optional)</label>
+        <input type="text" id="bankLimit" placeholder="Enter bank limit">
 
         <label>Bank Category *</label>
 
@@ -581,6 +576,74 @@
 
 </div>
 
+
+
+<!-- ========================= -->
+<!-- AUTO SYSTEM - QR OCR ADD -->
+<!-- ========================= -->
+<div class="modal" id="autoSystemModal">
+    <div class="modalContent autoSystemContent">
+        <div class="autoSystemHeader">
+            <div>
+                <h2>🤖 AUTO SYSTEM</h2>
+                <p>Upload a bank QR image. Review detected details and edit anything before saving.</p>
+            </div>
+            <button type="button" id="closeAutoSystem" class="closeDetailsX">✕</button>
+        </div>
+
+        <div class="autoSystemGrid">
+            <div class="autoSystemUploadPanel">
+                <label for="autoDisplayName">Display Name *</label>
+                <input type="text" id="autoDisplayName" placeholder="Enter display name">
+
+                <label>Bank Category *</label>
+                <div class="categoryBox autoCategoryBox">
+                    <label class="categoryItem"><input type="radio" name="autoCategory" value="10K Above"> 💵 10K Above</label>
+                    <label class="categoryItem"><input type="radio" name="autoCategory" value="10K Below"> 💰 10K Below</label>
+                    <label class="categoryItem"><input type="radio" name="autoCategory" value="Merchant"> 🏢 Merchant</label>
+                </div>
+
+                <label for="autoBankSelect">Bank Name (select or edit)</label>
+                <select id="autoBankSelect">
+                    <option value="">Select bank name</option>
+                </select>
+
+                <label for="autoQrFile">Upload QR / Bank Slip Image *</label>
+                <input type="file" id="autoQrFile" accept="image/*">
+                <img id="autoQrPreview" class="autoQrPreview" alt="Uploaded QR preview" hidden>
+
+                <button type="button" id="analyzeAutoImage" class="autoPrimaryBtn">🔍 Detect Details Automatically</button>
+                <div id="autoOcrStatus" class="autoOcrStatus" aria-live="polite">Upload an image and click Detect Details.</div>
+            </div>
+
+            <div class="autoSystemFields">
+                <div class="autoDetectedHeading">Detected Details <span>Editable before saving</span></div>
+                <label for="autoHolderName">Account Holder Name</label>
+                <input type="text" id="autoHolderName" placeholder="Auto detected holder name">
+
+                <label for="autoAccountNumber">Account Number</label>
+                <input type="text" id="autoAccountNumber" placeholder="Auto detected account number">
+
+                <label for="autoBankDetected">Matched Bank Name</label>
+                <input type="text" id="autoBankDetected" placeholder="Bank matched from your saved bank names" readonly>
+
+                <label for="autoBranchName">Branch Name</label>
+                <input type="text" id="autoBranchName" placeholder="Auto detected branch name (editable)">
+
+                <div class="autoSystemNote">
+                    <strong>Important:</strong> Holder Name can be a person's name, shop name, business name or company name. OCR reads visible text; verify the detected details before saving. Branch is optional if it is not shown in the image.
+                </div>
+            </div>
+        </div>
+
+        <div class="buttonRow autoSystemActions">
+            <button type="button" id="saveAutoBank" class="autoPrimaryBtn">💾 Save Bank</button>
+            <button type="button" id="resetAutoSystem" class="autoSecondaryBtn">↻ Clear</button>
+            <button type="button" id="closeAutoSystemBottom" class="autoSecondaryBtn">✖ Close</button>
+        </div>
+    </div>
+</div>
+
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
@@ -591,6 +654,8 @@
 <script src="firebase.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 
 <script src="script.js"></script>
 
