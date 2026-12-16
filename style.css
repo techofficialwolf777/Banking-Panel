@@ -1818,3 +1818,267 @@ html, body { width: 100%; min-width: 0; min-height: 100%; margin: 0; }
   .container { width: 100%; padding-right: 12px; }
   .rightSidebar { position: relative !important; width: 100% !important; height: auto !important; }
 }
+
+
+/* ==========================================
+   iOS LIQUID GLASS - BANK QR MANAGER
+========================================== */
+
+:root {
+    --glass-bg: rgba(255,255,255,0.075);
+    --glass-bg-strong: rgba(255,255,255,0.12);
+    --glass-border: rgba(255,255,255,0.16);
+    --glass-highlight: rgba(255,255,255,0.28);
+    --glass-shadow: 0 12px 40px rgba(0,0,0,0.22);
+    --glass-blur: blur(24px) saturate(170%);
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 15% 10%, #164e63 0%, transparent 40%),
+        radial-gradient(ellipse at 85% 80%, #312e81 0%, transparent 42%),
+        linear-gradient(135deg,#071525,#101827 55%,#111b32);
+
+    background-attachment: fixed;
+}
+
+/* GLOBAL GLASS */
+
+.bankCard,
+.sidebar,
+.rightSidebar,
+.modalContent,
+.viewContent,
+#recentPanel,
+.statCard,
+.logoManagerItem,
+.selectedBankPreview,
+.bankSearchBox,
+.bankDropdown,
+.categoryItem,
+.recentItem,
+.empty {
+    background: var(--glass-bg) !important;
+
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+
+    border: 1px solid var(--glass-border) !important;
+
+    box-shadow: var(--glass-shadow);
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    background: rgba(255,255,255,0.055) !important;
+    border-right: 1px solid var(--glass-border) !important;
+}
+
+.rightSidebar {
+    background: rgba(255,255,255,0.065) !important;
+    border: 1px solid var(--glass-border) !important;
+}
+
+/* HEADER */
+
+.header {
+    background: rgba(255,255,255,0.09) !important;
+
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+}
+
+/* BANK CARDS */
+
+.bankCard {
+    border-radius: 0px !important;
+    padding: 22px;
+    transition: all .3s ease;
+}
+
+.bankCard:hover {
+    background: rgba(255,255,255,0.12) !important;
+    border-color: var(--glass-highlight) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 18px 45px rgba(0,0,0,.3);
+}
+
+/* BANK CARD HEADER */
+
+.cardHeader {
+    border-bottom: 1px solid rgba(255,255,255,.14);
+}
+
+/* INPUTS */
+
+#searchInput,
+.modalContent input,
+.bankSearchBox,
+.input-group input {
+    background: rgba(255,255,255,0.09) !important;
+
+    border: 1px solid rgba(255,255,255,0.18) !important;
+
+    color: white !important;
+
+    border-radius: 0px !important;
+
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+}
+
+#searchInput:focus,
+.modalContent input:focus {
+    border-color: rgba(125,190,255,.8) !important;
+    box-shadow: 0 0 15px rgba(59,130,246,.2);
+}
+
+/* BUTTONS */
+
+.menuBtn,
+.rightBtn,
+.optionBtn,
+.actionBtn,
+#recentBtn,
+.buttonRow button {
+    border: 1px solid rgba(255,255,255,.14);
+
+    border-radius: 0px !important;
+
+    box-shadow: 0 5px 15px rgba(0,0,0,.15);
+
+    transition: all .25s ease;
+}
+
+.menuBtn,
+.rightBtn {
+    background: rgba(255,255,255,.075);
+}
+
+.menuBtn:hover,
+.rightBtn:hover {
+    background: rgba(255,255,255,.18);
+    border-color: rgba(255,255,255,.3);
+    transform: translateY(-2px);
+}
+
+/* STATS */
+
+.statCard {
+    background: linear-gradient(
+        135deg,
+        rgba(59,130,246,.35),
+        rgba(124,58,237,.25)
+    ) !important;
+
+    border-radius: 18px !important;
+}
+
+/* QR AREA */
+
+.qrArea {
+    background: rgba(255,255,255,.95);
+    border-radius: 0px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+
+.qrImage {
+    border-radius: 0px !important;
+}
+
+/* MODAL */
+
+.modal {
+    background: rgba(0,0,0,.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.modalContent,
+.viewContent {
+    background: rgba(20,32,55,.88) !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: 0px !important;
+    box-shadow: 0 25px 80px rgba(0,0,0,.45);
+}
+
+/* DROPDOWN */
+
+.bankDropdown {
+    background: rgba(20,32,55,.94) !important;
+    border-radius: 0px !important;
+}
+
+/* LOGO */
+
+.logoArea {
+    border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+/* TOAST */
+
+#toast {
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 0px !important;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 10px 35px rgba(0,0,0,.3);
+}
+
+/* EMPTY STATE */
+
+.empty {
+    border: 1px dashed rgba(255,255,255,.25) !important;
+    border-radius: 0px !important;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,.25);
+    border-radius: 0px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* SMOOTH INTERACTION */
+
+button {
+    transition: all .25s ease;
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+/* MOBILE */
+
+@media(max-width:900px) {
+
+    .sidebar {
+        border-radius: 0px !important;
+    }
+
+    .rightSidebar {
+        border-radius: 16px !important;
+    }
+
+    .bankCard {
+        padding: 15px;
+    }
+
+    .header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+}
