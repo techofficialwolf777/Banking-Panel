@@ -2082,3 +2082,123 @@ button:active {
     }
 
 }
+
+
+/* ================================
+   AUTO SYSTEM - ADDITIVE FEATURE
+================================ */
+.autoSystemContent {
+    width: min(900px, 94vw);
+    max-height: 92vh;
+    overflow-y: auto;
+}
+.autoSystemHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.autoSystemHeader h2 { margin: 0 0 6px; }
+.autoSystemHeader p {
+    margin: 0;
+    color: var(--muted, #8b95a7);
+    font-size: 13px;
+    line-height: 1.5;
+}
+.autoSystemGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 22px;
+}
+.autoSystemUploadPanel, .autoSystemFields {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid rgba(130,145,170,.22);
+    border-radius: 14px;
+    background: rgba(120,140,170,.045);
+}
+.autoSystemContent label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: 600;
+    font-size: 13px;
+}
+.autoSystemContent input[type="text"],
+.autoSystemContent input[type="file"],
+.autoSystemContent select {
+    width: 100%;
+    box-sizing: border-box;
+}
+.autoCategoryBox {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+}
+.autoCategoryBox .categoryItem {
+    margin: 0;
+}
+.autoQrPreview {
+    display: block;
+    max-width: 100%;
+    max-height: 230px;
+    object-fit: contain;
+    margin: 12px auto;
+    border-radius: 10px;
+    background: #fff;
+    padding: 8px;
+}
+.autoPrimaryBtn, .autoSecondaryBtn {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-weight: 700;
+}
+.autoPrimaryBtn {
+    color: #fff;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+}
+.autoSecondaryBtn {
+    color: inherit;
+    background: rgba(130,145,170,.16);
+}
+#analyzeAutoImage { width: 100%; margin-top: 14px; }
+.autoOcrStatus {
+    min-height: 38px;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted, #8b95a7);
+}
+.autoDetectedHeading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+.autoDetectedHeading span {
+    font-size: 11px;
+    font-weight: 500;
+    color: #16a34a;
+}
+.autoSystemNote {
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 9px;
+    background: rgba(234,179,8,.10);
+    color: inherit;
+    font-size: 12px;
+    line-height: 1.55;
+}
+.autoSystemActions {
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+@media (max-width: 700px) {
+    .autoSystemGrid { grid-template-columns: 1fr; }
+    .autoSystemContent { padding: 16px; }
+    .autoSystemActions { flex-wrap: wrap; }
+}
