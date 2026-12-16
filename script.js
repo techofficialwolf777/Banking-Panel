@@ -135,6 +135,7 @@ const viewModal = document.getElementById("viewModal");
 // ---------- FORM ----------
 
 const displayName = document.getElementById("displayName");
+const bankLimit = document.getElementById("bankLimit");
 
 let bankLogos = [];
 
@@ -560,6 +561,8 @@ function clearForm() {
 
     displayName.value = "";
 
+    if (bankLimit) bankLimit.value = "";
+
     qrImage.value = "";
 
     holderName.value = "";
@@ -670,6 +673,8 @@ if (selectedBankLogo) {
 const bank = {
 
     display: displayName.value.trim(),
+
+    limit: bankLimit ? bankLimit.value.trim() : "",
 
     logo: logoData,
 
@@ -1023,6 +1028,13 @@ function renderBanks() {
 
                     </div>
 
+
+                    ${bank.limit ? `
+                    <div class="detailRow">
+                        <div class="detailLabel">Limit</div>
+                        <div class="detailValue">${escapeHTML(bank.limit)}</div>
+                    </div>
+                    ` : ""}
 
                     <div class="detailRow">
 
@@ -1554,6 +1566,8 @@ if (button.classList.contains("copyAccBtn")) {
         editingIndex = banks.findIndex(b => b.id === bank.id);
 
         displayName.value = bank.display;
+
+        if (bankLimit) bankLimit.value = bank.limit || "";
 
         holderName.value = bank.holder;
 
@@ -2441,3 +2455,442 @@ function optimizeCloudinary(url, width) {
 
 // Keep the details panel synchronized with the bank-name search.
 if (searchInput) searchInput.addEventListener("input", updateSearchDetailsSidebar);
+
+// =====================================
+// AUTO SYSTEM - INDEPENDENT QR OCR ADD
+// Existing Manual Add / Edit functions are intentionally untouched.
+// =====================================
+(() => {
+    const autoBtn = document.getElementById("autoSystemBtn");
+    const autoModal = document.getElementById("autoSystemModal");
+    const autoClose = document.getElementById("closeAutoSystem");
+    const autoCloseBottom = document.getElementById("closeAutoSystemBottom");
+    const autoReset = document.getElementById("resetAutoSystem");
+    const autoDisplay = document.getElementById("autoDisplayName");
+    const autoQrFile = document.getElementById("autoQrFile");
+    const autoQrPreview = document.getElementById("autoQrPreview");
+    const autoAnalyze = document.getElementById("analyzeAutoImage");
+    const autoStatus = document.getElementById("autoOcrStatus");
+    const autoHolder = document.getElementById("autoHolderName");
+    const autoAccount = document.getElementById("autoAccountNumber");
+    const autoBankSelect = document.getElementById("autoBankSelect");
+    const autoBankDetected = document.getElementById("autoBankDetected");
+    const autoBranch = document.getElementById("autoBranchName");
+    const autoSave = document.getElementById("saveAutoBank");
+    let autoImageUrl = "";
+
+    if (!autoBtn || !autoModal) return;
+
+    function autoSetStatus(message, isError = false) {
+        autoStatus.textContent = message;
+        autoStatus.style.color = isError ? "#dc2626" : "";
+    }
+
+    function autoPopulateBankOptions() {
+        const previous = autoBankSelect.value;
+        const names = typeof getAvailableBanks === "function" ? getAvailableBanks() : [];
+        autoBankSelect.innerHTML = '<option value="">Select bank name</option>';
+        names.forEach(name => {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            autoBankSelect.appendChild(option);
+        });
+        if (names.includes(previous)) autoBankSelect.value = previous;
+    }
+
+    function autoResetForm() {
+        autoDisplay.value = "";
+        autoQrFile.value = "";
+        autoQrPreview.removeAttribute("src");
+        autoQrPreview.hidden = true;
+        autoHolder.value = "";
+        autoAccount.value = "";
+        autoBankDetected.value = "";
+        autoBranch.value = "";
+        autoBankSelect.value = "";
+        document.querySelectorAll('input[name="autoCategory"]').forEach(r => r.checked = false);
+        autoSetStatus("Upload an image and click Detect Details.");
+        autoImageUrl = "";
+    }
+
+    function autoOpen() {
+        autoResetForm();
+        autoPopulateBankOptions();
+        autoModal.style.display = "flex";
+        document.querySelectorAll(".menuBtn").forEach(btn => btn.classList.remove("active"));
+        autoBtn.classList.add("active");
+    }
+
+    function autoCloseModal() {
+        autoModal.style.display = "none";
+    }
+
+    autoBtn.addEventListener("click", autoOpen);
+    autoClose.addEventListener("click", autoCloseModal);
+    autoCloseBottom.addEventListener("click", autoCloseModal);
+    autoReset.addEventListener("click", autoResetForm);
+    autoModal.addEventListener("click", event => {
+        if (event.target === autoModal) autoCloseModal();
+    });
+
+    autoQrFile.addEventListener("change", () => {
+        const file = autoQrFile.files && autoQrFile.files[0];
+        if (!file) {
+            autoQrPreview.hidden = true;
+            autoQrPreview.removeAttribute("src");
+            return;
+        }
+        if (!file.type.startsWith("image/")) {
+            autoSetStatus("Please select a valid image file.", true);
+            autoQrFile.value = "";
+            return;
+        }
+        if (autoImageUrl) URL.revokeObjectURL(autoImageUrl);
+        autoImageUrl = URL.createObjectURL(file);
+        autoQrPreview.src = autoImageUrl;
+        autoQrPreview.hidden = false;
+        autoSetStatus("Image ready. Click Detect Details to run OCR.");
+    });
+
+    function autoNormalize(value) {
+        return String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function autoFindBankName(text) {
+        const names = typeof getAvailableBanks === "function" ? getAvailableBanks() : [];
+        const normalizedText = autoNormalize(text);
+        if (!normalizedText) return "";
+        let bestName = "";
+        let bestScore = 0;
+        names.forEach(name => {
+            const normalizedName = autoNormalize(name);
+            if (!normalizedName) return;
+            if (normalizedText.includes(normalizedName)) {
+                if (normalizedName.length > bestScore) {
+                    bestName = name;
+                    bestScore = normalizedName.length;
+                }
+                return;
+            }
+            // OCR may omit suffixes such as "Limited" or "Ltd".
+            const core = normalizedName
+                .replace(/limited|ltd|bank|company|finance|development/g, "");
+            if (core.length >= 5 && normalizedText.includes(core) && core.length > bestScore) {
+                bestName = name;
+                bestScore = core.length;
+            }
+        });
+        return bestName;
+    }
+
+    function autoCleanCandidate(value) {
+        return String(value || "")
+            .replace(/[|•]+/g, " ")
+            .replace(/^\s*(?:name|account holder|holder name|beneficiary)\s*[:#-]?\s*/i, "")
+            .replace(/[,:;\s]+$/g, "")
+            .replace(/^[,:;\s]+/g, "")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+    }
+
+    function autoIsLikelyHolder(value) {
+        const candidate = autoCleanCandidate(value);
+        if (candidate.length < 4 || candidate.length > 90) return false;
+        if (/\d{4,}/.test(candidate)) return false;
+        if (/^(?:name|account|account number|account no|a\/c|holder|beneficiary|scan this|copy account information)$/i.test(candidate)) return false;
+        if (/\b(?:bank|branch|limited|ltd|banking|qr code|mobile application)\b/i.test(candidate) && /\b(?:bank|branch)\b/i.test(candidate)) return false;
+        if (/^[^a-z]*$/i.test(candidate)) return false;
+        return candidate.split(/\s+/).length >= 2;
+    }
+
+    function autoExtractHolder(lines, fullText, matchedBank) {
+        // Explicit beneficiary/account-holder labels are the strongest signal.
+        const labeled = autoExtractLabeledValue(lines, [
+            "account holder", "holder name", "account name", "beneficiary", "a/c name", "payee name", "customer name"
+        ]);
+        if (labeled && autoIsLikelyHolder(labeled)) return autoCleanCandidate(labeled);
+
+        // Split both lines and comma-separated payment-slip footers. Many banks print
+        // "BUSINESS NAME, Bank Name, Account Number" as one long line.
+        const segments = String(fullText || "")
+            .split(/[\r\n,;|]+/)
+            .map(autoCleanCandidate)
+            .filter(Boolean);
+
+        // If a saved bank name is recognized, prefer the text immediately before it.
+        if (matchedBank) {
+            const bankNorm = autoNormalize(matchedBank);
+            for (const segment of segments) {
+                const normalized = autoNormalize(segment);
+                const pos = normalized.indexOf(bankNorm);
+                if (pos > 0) {
+                    const before = segment.slice(0, pos).replace(/[,:;\s]+$/g, "").trim();
+                    if (autoIsLikelyHolder(before)) return before;
+                }
+            }
+        }
+
+        const reject = /\b(?:bank|branch|scan|mobile application|copy account|cancel|swift|ifsc|routing|account number|account no|a\/c|qr code|payment|transaction|amount|date|time|phone|contact|website|www)\b/i;
+        const candidates = [
+            ...segments.map((line, index) => ({ line, index, source: 2 })),
+            ...lines.map((line, index) => ({ line: autoCleanCandidate(line), index, source: 1 }))
+        ].filter(item => autoIsLikelyHolder(item.line))
+         .filter(item => !reject.test(item.line))
+         .filter(item => !/\d{5,}/.test(item.line))
+         .filter(item => !matchedBank || autoNormalize(item.line) !== autoNormalize(matchedBank));
+        if (!candidates.length) return "";
+
+        // Favor standalone prominent names and long business/legal names, not just
+        // conventional personal-name patterns. Preserve names such as KIRANA PASAL
+        // and ENTERPRISES PRIVATE LIMITED.
+        candidates.sort((a, b) => {
+            const score = item => {
+                const words = item.line.split(/\s+/).length;
+                const upper = item.line === item.line.toUpperCase();
+                const business = /\b(?:PVT|PRIVATE|LTD|LIMITED|ENTERPRISES|ENTERPRISE|TRADERS|STORE|SHOP|KIRANA|PASAL|INDUSTRIES|COMPANY|CO\.)\b/i.test(item.line);
+                return item.source + Math.min(item.line.length, 55) * 0.055 + Math.min(words, 7) * 0.55 + (upper ? 1.4 : 0) + (business ? 2.2 : 0) - Math.min(item.index, 12) * 0.11;
+            };
+            return score(b) - score(a);
+        });
+        return candidates[0].line;
+    }
+
+    async function autoMakeOcrVariants(file) {
+        const image = new Image();
+        const url = URL.createObjectURL(file);
+        try {
+            await new Promise((resolve, reject) => {
+                image.onload = resolve;
+                image.onerror = reject;
+                image.src = url;
+            });
+            const variants = [];
+            const makeCanvas = (sx, sy, sw, sh, threshold = false) => {
+                const scale = Math.max(2, Math.min(3, 1800 / Math.max(sw, sh)));
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(sw * scale));
+                canvas.height = Math.max(1, Math.round(sh * scale));
+                const ctx = canvas.getContext("2d", { willReadFrequently: true });
+                ctx.fillStyle = "#fff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = "high";
+                ctx.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+                const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = pixels.data;
+                for (let i = 0; i < data.length; i += 4) {
+                    const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                    let value = Math.max(0, Math.min(255, (gray - 128) * 1.55 + 128));
+                    if (threshold) value = value > 165 ? 255 : 0;
+                    data[i] = data[i + 1] = data[i + 2] = value;
+                }
+                ctx.putImageData(pixels, 0, 0);
+                return canvas;
+            };
+            const w = image.naturalWidth, h = image.naturalHeight;
+            variants.push(file); // Original color image
+            variants.push(makeCanvas(0, 0, w, h, false)); // Enlarged, grayscale + contrast
+            variants.push(makeCanvas(0, 0, w, h, true)); // High contrast threshold
+            // Names are often printed in a top header or a footer under the QR.
+            variants.push(makeCanvas(0, 0, w, Math.max(1, Math.round(h * 0.48)), false));
+            variants.push(makeCanvas(0, Math.round(h * 0.52), w, Math.max(1, h - Math.round(h * 0.52)), false));
+            return variants;
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    function autoExtractLabeledValue(lines, labels) {
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const lower = line.toLowerCase();
+            if (labels.some(label => lower.includes(label))) {
+                const after = line.replace(/^.*?(?:account\s*holder|holder\s*name|account\s*name|beneficiary|a\/c\s*name|payee\s*name)\s*[:#\-]?\s*/i, "").trim();
+                if (after.length >= 3 && !/^[\d\s\-]+$/.test(after)) return after;
+                const next = (lines[i + 1] || "").trim();
+                if (next && next.length >= 3) return next;
+            }
+        }
+        return "";
+    }
+
+    function autoExtractBranch(lines) {
+        for (const line of lines) {
+            // Examples: "DUHABI BRANCH", "Branch: Kathmandu", "Branch - Main".
+            const match = line.match(/(?:^|\b)([A-Z][A-Z0-9 .'-]{1,45}?)\s+BRANCH\b/i) ||
+                          line.match(/\bBRANCH\s*[:#-]?\s*([A-Z0-9][A-Z0-9 .'-]{1,45})/i);
+            if (match && match[1]) {
+                const value = match[1].replace(/\s+/g, " ").trim();
+                if (value && !/^(?:bank|account|name)$/i.test(value)) return value;
+            }
+        }
+        return "";
+    }
+
+    function autoExtractAccount(text, lines) {
+        const labeled = text.match(/(?:account\s*(?:number|no\.?|#)|a\/c\s*(?:no\.?|number)?|acct\s*(?:no\.?)?)\s*[:#\-]?\s*([0-9][0-9\s\-]{5,24})/i);
+        if (labeled) {
+            const value = labeled[1].replace(/[\s-]/g, "");
+            if (value.length >= 6) return value;
+        }
+        // Only accept a clear long numeric token; avoid guessing from short numbers.
+        const candidates = [];
+        lines.forEach(line => {
+            const matches = line.match(/\b\d[\d -]{6,22}\d\b/g) || [];
+            matches.forEach(value => {
+                const digits = value.replace(/\D/g, "");
+                if (digits.length >= 8 && digits.length <= 20) candidates.push(digits);
+            });
+        });
+        return candidates.sort((a, b) => b.length - a.length)[0] || "";
+    }
+
+    async function autoDecodeQr(file) {
+        if (typeof jsQR !== "function") return "";
+        try {
+            const image = new Image();
+            const url = URL.createObjectURL(file);
+            try {
+                await new Promise((resolve, reject) => {
+                    image.onload = resolve;
+                    image.onerror = reject;
+                    image.src = url;
+                });
+                const canvas = document.createElement("canvas");
+                const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
+                canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                const context = canvas.getContext("2d", { willReadFrequently: true });
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+                const result = jsQR(pixels.data, pixels.width, pixels.height);
+                return result && result.data ? result.data : "";
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        } catch (error) {
+            console.warn("QR decode skipped:", error);
+            return "";
+        }
+    }
+
+    autoAnalyze.addEventListener("click", async () => {
+        const file = autoQrFile.files && autoQrFile.files[0];
+        if (!file) {
+            autoSetStatus("Please upload a QR / bank slip image first.", true);
+            return;
+        }
+        if (!window.Tesseract || typeof window.Tesseract.recognize !== "function") {
+            autoSetStatus("OCR library could not load. Check internet and refresh the page.", true);
+            return;
+        }
+
+        autoAnalyze.disabled = true;
+        autoAnalyze.textContent = "⏳ Reading image...";
+        autoSetStatus("Reading visible text from image. This may take a little time.");
+
+        try {
+            const qrText = await autoDecodeQr(file);
+            const variants = await autoMakeOcrVariants(file);
+            const ocrResults = [];
+            for (let index = 0; index < variants.length; index++) {
+                autoSetStatus(`Reading image variation ${index + 1} of ${variants.length}...`);
+                try {
+                    const result = await Tesseract.recognize(variants[index], "eng", {
+                        logger: info => {
+                            if (info.status === "recognizing text") {
+                                autoSetStatus(`Reading image variation ${index + 1}/${variants.length}... ${Math.round((info.progress || 0) * 100)}%`);
+                            }
+                        }
+                    });
+                    const text = result && result.data ? result.data.text : "";
+                    if (text.trim()) ocrResults.push(text);
+                } catch (passError) {
+                    console.warn(`OCR variation ${index + 1} failed:`, passError);
+                }
+            }
+            const ocrText = ocrResults.join("\n");
+            const combinedText = [ocrText, qrText].filter(Boolean).join("\n");
+            const lines = combinedText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+
+            const matchedBank = autoFindBankName(combinedText);
+            const holder = autoExtractHolder(lines, combinedText, matchedBank);
+            const account = autoExtractAccount(combinedText, lines);
+            const branch = autoExtractBranch(lines);
+
+            if (holder) autoHolder.value = holder.replace(/^[|:;\-\s]+|[|:;\-\s]+$/g, "");
+            if (branch) autoBranch.value = branch;
+            if (account) autoAccount.value = account;
+            if (matchedBank) {
+                autoBankSelect.value = matchedBank;
+                autoBankDetected.value = matchedBank;
+            } else {
+                autoBankDetected.value = "";
+            }
+
+            const found = [holder && "holder / shop / company name", account && "account number", matchedBank && "bank name", branch && "branch name"].filter(Boolean);
+            autoSetStatus(
+                found.length
+                    ? `Detection complete: ${found.join(", ")} found. Please verify every field before saving.`
+                    : "Image read, but no reliable account details were found. Please enter the details manually.",
+                false
+            );
+            if (!found.length) console.info("OCR text for review:", combinedText);
+        } catch (error) {
+            console.error("AUTO SYSTEM OCR ERROR:", error);
+            autoSetStatus("Could not read this image. Try a clearer image or enter the details manually.", true);
+        } finally {
+            autoAnalyze.disabled = false;
+            autoAnalyze.textContent = "🔍 Detect Details Automatically";
+        }
+    });
+
+    autoBankSelect.addEventListener("change", () => {
+        autoBankDetected.value = autoBankSelect.value || "";
+    });
+
+    autoSave.addEventListener("click", async () => {
+        const display = autoDisplay.value.trim();
+        const categoryInput = document.querySelector('input[name="autoCategory"]:checked');
+        const category = categoryInput ? categoryInput.value : "";
+        const file = autoQrFile.files && autoQrFile.files[0];
+
+        if (!display) return autoSetStatus("Enter a display name.", true);
+        if (!category) return autoSetStatus("Select 10K Above, 10K Below, or Merchant.", true);
+        if (!file) return autoSetStatus("Upload the QR image.", true);
+        if (!autoBankSelect.value) return autoSetStatus("Select the bank name. You can choose from your saved bank names.", true);
+
+        autoSave.disabled = true;
+        autoSave.textContent = "⏳ Saving...";
+        try {
+            const qrUrl = await uploadToCloudinary(file);
+            const selectedBank = autoBankSelect.value;
+            const logo = typeof getBankLogo === "function" ? getBankLogo(selectedBank) : "";
+            const newBank = {
+                display,
+                logo: logo || "",
+                qr: qrUrl,
+                category,
+                holder: autoHolder.value.trim(),
+                account: autoAccount.value.trim(),
+                bank: selectedBank,
+                branch: autoBranch.value.trim(),
+                remarks: "",
+                autoSystem: true,
+                favorite: false,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            await db.collection("banks").add(newBank);
+            if (typeof showToast === "function") showToast("Auto System bank added successfully");
+            autoCloseModal();
+            autoResetForm();
+        } catch (error) {
+            console.error("AUTO SYSTEM SAVE ERROR:", error);
+            autoSetStatus("Save failed. Check your internet connection and Firebase / image upload settings.", true);
+        } finally {
+            autoSave.disabled = false;
+            autoSave.textContent = "💾 Save Bank";
+        }
+    });
+})();
