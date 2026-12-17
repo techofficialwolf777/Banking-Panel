@@ -41,7 +41,7 @@ body {
     position: absolute;
     inset: 0;
     background: rgba(5, 10, 25, 0.48);
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(1px);
 }
 
 /* Keep login above background */
