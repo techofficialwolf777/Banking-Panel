@@ -12,9 +12,15 @@ const errorMessage = document.getElementById("errorMessage");
 const togglePassword = document.getElementById("togglePassword");
 
 
-// ===============================
-// SMOOTH IMAGE CROSSFADE
-// ===============================
+
+// =====================================
+// INFINITE BACKGROUND IMAGE SLIDESHOW
+// =====================================
+
+
+// =====================================
+// INFINITE SMOOTH IMAGE SLIDESHOW
+// =====================================
 
 const bg1 = document.querySelector(".background-1");
 const bg2 = document.querySelector(".background-2");
@@ -23,99 +29,91 @@ const images = [
     "images/bg1.png",
     "images/bg2.png",
     "images/bg3.png",
-    "images/bg4.png"
+    "images/bg4.png",
+    "images/bg5.png",
+    "images/bg6.png",
+    "images/bg7.png",
+    "images/bg8.png",
+    "images/bg9.png",
+    "images/bg10.png"
+
 ];
 
 let currentImage = 0;
 let firstLayer = true;
 
-const fadeTime = 1500;
 const imageInterval = 2500;
 
-// Load image completely before showing
-function preloadImage(src) {
+// =====================================
+// START SLIDESHOW
+// =====================================
 
-    return new Promise((resolve, reject) => {
+function startBackground() {
 
-        const img = new Image();
-
-        img.onload = async () => {
-
-            try {
-                if (img.decode) {
-                    await img.decode();
-                }
-            } catch (e) {}
-
-            resolve(src);
-        };
-
-        img.onerror = () => reject(src);
-
-        img.src = src;
-
-    });
-
-}
-
-// Show first image
-async function startBackground() {
-
-    try {
-
-        await preloadImage(images[0]);
-
-        bg1.style.backgroundImage =
-            `url("${images[0]}")`;
-
-        bg1.style.opacity = "1";
-
-        setInterval(changeBackground, imageInterval);
-
-    } catch (error) {
-
-        console.error("Background image failed:", error);
-
+    if (!bg1 || !bg2) {
+        console.error("Background layers not found");
+        return;
     }
 
+    bg1.style.backgroundImage = `url("${images[0]}")`;
+    bg1.style.opacity = "1";
+    bg2.style.opacity = "0";
+
+    currentImage = 0;
+    firstLayer = true;
+
+    setTimeout(changeBackground, imageInterval);
 }
 
-// Change image smoothly
-async function changeBackground() {
+// =====================================
+// CHANGE IMAGE
+// =====================================
 
-    const nextImage =
-        (currentImage + 1) % images.length;
+function changeBackground() {
 
-    try {
+    // Always go to next image, then back to zero
+    currentImage = (currentImage + 1) % images.length;
 
-        // Wait until next image is fully loaded
-        await preloadImage(images[nextImage]);
+    const nextImage = images[currentImage];
 
-        const active = firstLayer ? bg2 : bg1;
-        const inactive = firstLayer ? bg1 : bg2;
+    const active = firstLayer ? bg2 : bg1;
+    const inactive = firstLayer ? bg1 : bg2;
 
-        // Set image before fading in
-        active.style.backgroundImage =
-            `url("${images[nextImage]}")`;
+    const img = new Image();
 
-        // Crossfade simultaneously
+    img.onload = function () {
+
+        active.style.backgroundImage = `url("${nextImage}")`;
+
         active.style.opacity = "1";
         inactive.style.opacity = "0";
 
-        currentImage = nextImage;
-
         firstLayer = !firstLayer;
 
-    } catch (error) {
+        // Continue forever
+        setTimeout(changeBackground, imageInterval);
 
-        console.error("Image loading failed:", error);
+    };
 
-    }
+    img.onerror = function () {
 
+        console.error("Image loading failed:", nextImage);
+
+        // Skip failed image and continue
+        setTimeout(changeBackground, 500);
+
+    };
+
+    img.src = nextImage;
 }
 
-// Start slideshow
+// =====================================
+// START
+// =====================================
+
 startBackground();
+
+
 
 // ===============================
 // SHOW / HIDE PASSWORD
