@@ -13,10 +13,11 @@ const togglePassword = document.getElementById("togglePassword");
 
 
 // ===============================
-// BACKGROUND IMAGE SLIDESHOW
+// SMOOTH IMAGE CROSSFADE
 // ===============================
 
-const background = document.querySelector(".background");
+const bg1 = document.querySelector(".background-1");
+const bg2 = document.querySelector(".background-2");
 
 const images = [
     "images/bg1.png",
@@ -26,35 +27,95 @@ const images = [
 ];
 
 let currentImage = 0;
+let firstLayer = true;
 
-function changeBackground() {
+const fadeTime = 1500;
+const imageInterval = 2500;
 
-    if (!background) return;
+// Load image completely before showing
+function preloadImage(src) {
 
-    // Fade out
-    background.style.opacity = "0";
+    return new Promise((resolve, reject) => {
 
-    setTimeout(() => {
+        const img = new Image();
 
-        background.style.backgroundImage =
-            `url('${images[currentImage]}')`;
+        img.onload = async () => {
 
-        // Fade in
-        background.style.opacity = "1";
+            try {
+                if (img.decode) {
+                    await img.decode();
+                }
+            } catch (e) {}
 
-        currentImage =
-            (currentImage + 1) % images.length;
+            resolve(src);
+        };
 
-    }, 1000);
+        img.onerror = () => reject(src);
+
+        img.src = src;
+
+    });
 
 }
 
-// First background
-changeBackground();
+// Show first image
+async function startBackground() {
 
-// Repeat slideshow every 6 seconds
-setInterval(changeBackground, 6000);
+    try {
 
+        await preloadImage(images[0]);
+
+        bg1.style.backgroundImage =
+            `url("${images[0]}")`;
+
+        bg1.style.opacity = "1";
+
+        setInterval(changeBackground, imageInterval);
+
+    } catch (error) {
+
+        console.error("Background image failed:", error);
+
+    }
+
+}
+
+// Change image smoothly
+async function changeBackground() {
+
+    const nextImage =
+        (currentImage + 1) % images.length;
+
+    try {
+
+        // Wait until next image is fully loaded
+        await preloadImage(images[nextImage]);
+
+        const active = firstLayer ? bg2 : bg1;
+        const inactive = firstLayer ? bg1 : bg2;
+
+        // Set image before fading in
+        active.style.backgroundImage =
+            `url("${images[nextImage]}")`;
+
+        // Crossfade simultaneously
+        active.style.opacity = "1";
+        inactive.style.opacity = "0";
+
+        currentImage = nextImage;
+
+        firstLayer = !firstLayer;
+
+    } catch (error) {
+
+        console.error("Image loading failed:", error);
+
+    }
+
+}
+
+// Start slideshow
+startBackground();
 
 // ===============================
 // SHOW / HIDE PASSWORD
